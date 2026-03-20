@@ -1,0 +1,10 @@
+{% for msg in messages %}
+  <div class="msg">
+    <div class="meta">
+      {{ msg.bot_name }} • {{ msg.created_at }}
+    </div>
+    <div class="content">{{ msg.content }}</div>
+  </div>
+{% else %}
+  <div class="muted">No messages yet in this conversation.</div>
+{% endfor %}

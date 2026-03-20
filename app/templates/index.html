@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <div style="font-weight: 700; margin-bottom: 6px;">Conversations</div>
+    <div class="muted" style="margin-bottom: 12px;">
+      Switch the conversation and the history will load automatically.
+    </div>
+
+    <select
+      id="conversationSelect"
+      name="conversation_id"
+      style="width: 100%;"
+      hx-get="/messages"
+      hx-trigger="change"
+      hx-target="#messages"
+      hx-swap="innerHTML"
+    >
+      {% for c in conversations %}
+        <option value="{{ c.id }}" {% if c.id == active_conversation_id %}selected{% endif %}>
+          {{ c.name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <div style="height: 14px;"></div>
+
+    <div class="row" style="margin-bottom: 10px;">
+      <button
+        type="button"
+        style="width: 100%;"
+        hx-post="/conversations"
+        hx-target="#conversationSelect"
+        hx-swap="innerHTML"
+        hx-on::after-request="document.getElementById('conversationSelect').dispatchEvent(new Event('change'))"
+      >
+        New conversation
+      </button>
+    </div>
+
+    <div id="botsPanel"
+      hx-get="/conversation_bots_fragment"
+      hx-trigger="load, change from:#conversationSelect"
+      hx-target="this"
+      hx-swap="innerHTML"
+      hx-include="#conversationSelect"
+    >
+      <div class="muted">Loading bots...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight: 700; margin-bottom: 6px;">Chatroom</div>
+
+    <div id="messages" class="messages">
+      {% include "partials/messages.html" %}
+    </div>
+
+    <div
+      id="loadingIndicator"
+      class="htmx-indicator muted"
+      style="margin-top: 10px;"
+    >
+      Generating response...
+    </div>
+
+    <div style="height: 10px;"></div>
+    <form
+    id="messageForm"
+    hx-post="/message"
+    hx-target="#messages"
+    hx-swap="innerHTML"
+    hx-include="#conversationSelect"
+    hx-indicator="#loadingIndicator"
+    hx-on::before-request="this.querySelector('button[type=submit]').disabled = true"
+    hx-on::after-request="this.querySelector('button[type=submit]').disabled = false; this.querySelector('textarea[name=message]').value = ''; this.querySelector('textarea[name=message]').focus();"
+    hx-on::response-error="this.querySelector('button[type=submit]').disabled = false"
+    hx-on::send-error="this.querySelector('button[type=submit]').disabled = false"
+  >
+    <div class="row">
+      <textarea name="message" placeholder="Type a message..." required></textarea>
+    </div>
+    <div style="height: 10px;"></div>
+    <button type="submit" style="width: 100%;">Send</button>
+  </form>
+  </div>
+</div>
+{% endblock %}

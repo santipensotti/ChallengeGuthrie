@@ -1,0 +1,6 @@
+{% for c in conversations %}
+  <option value="{{ c.id }}" {% if c.id == selected_id %}selected{% endif %}>
+    {{ c.name }}
+  </option>
+{% endfor %}
+
