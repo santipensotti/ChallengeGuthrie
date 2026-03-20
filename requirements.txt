@@ -4,4 +4,3 @@ SQLAlchemy
 requests
 python-dotenv
 gunicorn
-flask
